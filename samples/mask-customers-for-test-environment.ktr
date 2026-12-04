@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>Mask customer data for a test environment</name>
+    <description>Masks personal data in the customer file so it can be shared with a test or offshore team.</description>
+    <extended_description/>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <parameters><parameter><name>MASKING_KEY</name><default_value/><description>Secret key for hashing and pseudonyms</description></parameter></parameters>
+    <size_rowset>10000</size_rowset>
+  </info>
+  <notepads>
+    <notepad>
+      <note>Mask customer data for a test environment
+
+Reads the customer master (Parquet), masks personal data and writes a CSV that is safe to share:
+name keeps only its first letter, e-mail keeps the first letter and domain, the customer id becomes a
+keyed hash (customer_key, still joinable with other data masked with the same key) and a same-format
+pseudonym, and the sign-up date is reduced to its year. Run with -param:MASKING_KEY=&lt;secret&gt;; the key is
+never stored in this file.</note>
+      <xloc>40</xloc><yloc>260</yloc><width>760</width><heigth>110</heigth>
+      <fontname/><fontsize>-1</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>201</backgroundcolorred><backgroundcolorgreen>232</backgroundcolorgreen><backgroundcolorblue>251</backgroundcolorblue>
+      <bordercolorred>14</bordercolorred><bordercolorgreen>58</bordercolorgreen><bordercolorblue>90</bordercolorblue>
+      <drawshadow>Y</drawshadow>
+    </notepad>
+  </notepads>
+  <order>
+    <hop><from>Read customers</from><to>Mask personal data</to><enabled>Y</enabled></hop>
+    <hop><from>Mask personal data</from><to>Write masked customers (CSV)</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Read customers</name>
+    <type>DuckDBParquetInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <files><name>${Internal.Entry.Current.Directory}/../../parquet-plugin/samples/data/customers.parquet</name></files>
+    <union_by_name>Y</union_by_name>
+    <hive_partitioning>N</hive_partitioning>
+    <allow_missing_files>N</allow_missing_files>
+    <include_filename>N</include_filename>
+    <filename_field>filename</filename_field>
+    <row_limit/>
+    <memory_limit/>
+    <fields>
+      <field><column>customer_id</column><name>customer_id</name><type>Integer</type><format/><length>-1</length><precision>-1</precision></field>
+      <field><column>customer_name</column><name>customer_name</name><type>String</type><format/><length>-1</length><precision>-1</precision></field>
+      <field><column>email</column><name>email</name><type>String</type><format/><length>-1</length><precision>-1</precision></field>
+      <field><column>country_code</column><name>country_code</name><type>String</type><format/><length>-1</length><precision>-1</precision></field>
+      <field><column>segment</column><name>segment</name><type>String</type><format/><length>-1</length><precision>-1</precision></field>
+      <field><column>signup_date</column><name>signup_date</name><type>Date</type><format>yyyy-MM-dd</format><length>-1</length><precision>-1</precision></field>
+    </fields>
+    <GUI><xloc>40</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Mask personal data</name>
+    <type>DataMasking</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <secret_key>${MASKING_KEY}</secret_key>
+    <rules><rule><field>customer_id</field><method>hash</method><keep_first/><keep_last/><mask_character/><setting>16</setting><output_field>customer_key</output_field></rule><rule><field>customer_id</field><method>pseudonym</method><keep_first/><keep_last/><mask_character/><setting/><output_field/></rule><rule><field>customer_name</field><method>partial</method><keep_first>1</keep_first><keep_last>0</keep_last><mask_character>*</mask_character><setting/><output_field/></rule><rule><field>email</field><method>email</method><keep_first/><keep_last/><mask_character>*</mask_character><setting>Y</setting><output_field/></rule><rule><field>signup_date</field><method>generalize_date</method><keep_first/><keep_last/><mask_character/><setting>YEAR</setting><output_field/></rule></rules>
+    <GUI><xloc>240</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Write masked customers (CSV)</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>,</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Entry.Current.Directory}/output/customers_masked</name>
+      <is_command>N</is_command>
+      <servlet_output>N</servlet_output>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extention>csv</extention>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>N</SpecifyFormat>
+      <date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery>0</splitevery>
+    </file>
+    <fields>
+      <field><name>customer_key</name><type>String</type><format/><currency/><decimal>.</decimal><group/><nullif/><trim_type>both</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>customer_id</name><type>String</type><format/><currency/><decimal>.</decimal><group/><nullif/><trim_type>both</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>customer_name</name><type>String</type><format/><currency/><decimal>.</decimal><group/><nullif/><trim_type>both</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>email</name><type>String</type><format/><currency/><decimal>.</decimal><group/><nullif/><trim_type>both</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>country_code</name><type>String</type><format/><currency/><decimal>.</decimal><group/><nullif/><trim_type>both</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>segment</name><type>String</type><format/><currency/><decimal>.</decimal><group/><nullif/><trim_type>both</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>signup_date</name><type>Date</type><format>yyyy</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>both</trim_type><length>-1</length><precision>-1</precision></field>
+    </fields>
+    <GUI><xloc>440</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+</transformation>
