@@ -43,6 +43,14 @@ public class DataMasking extends BaseStep implements StepInterface {
   public boolean init( StepMetaInterface smi, StepDataInterface sdi ) {
     meta = (DataMaskingMeta) smi;
     data = (DataMaskingData) sdi;
+    // License gate first: no connection, request or other side effect happens before it allows the run.
+    try {
+      PluginLicense.require( getStepname() );
+    } catch ( org.pentaho.di.core.exception.KettleException denied ) {
+      logError( denied.getMessage() );
+      setErrors( 1 );
+      return false;
+    }
     if ( !super.init( smi, sdi ) ) {
       return false;
     }
