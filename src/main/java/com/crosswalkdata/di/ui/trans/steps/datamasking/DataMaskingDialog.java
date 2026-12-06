@@ -85,6 +85,7 @@ public class DataMaskingDialog extends BaseStepDialog implements StepDialogInter
     wCancel = new Button( shell, SWT.PUSH );
     wCancel.setText( msg( "System.Button.Cancel" ) );
     setButtonPositions( new Button[] { wOK, wGet, wCancel }, margin, null );
+    org.eclipse.swt.widgets.Control wLicense = com.crosswalkdata.di.trans.steps.datamasking.LicenseBanner.above( shell, wOK, margin );
 
     Label wlRules = new Label( shell, SWT.LEFT );
     wlRules.setText( msg( "DataMaskingDialog.Rules.Label" ) );
@@ -100,7 +101,7 @@ public class DataMaskingDialog extends BaseStepDialog implements StepDialogInter
     FormData fdHelp = new FormData();
     fdHelp.left = new FormAttachment( 0, 0 );
     fdHelp.right = new FormAttachment( 100, 0 );
-    fdHelp.bottom = new FormAttachment( wOK, -margin * 2 );
+    fdHelp.bottom = new FormAttachment( wLicense, -margin * 2 );
     wHelp.setLayoutData( fdHelp );
 
     fieldColumn = new ColumnInfo( msg( "DataMaskingDialog.Rules.Field" ), ColumnInfo.COLUMN_TYPE_CCOMBO,
