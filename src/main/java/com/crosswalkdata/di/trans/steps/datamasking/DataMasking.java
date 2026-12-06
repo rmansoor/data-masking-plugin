@@ -24,6 +24,9 @@ import java.util.List;
 /** Masks the configured fields of every row. */
 public class DataMasking extends BaseStep implements StepInterface {
 
+  /** The license allowance for this execution (CWDI-162). */
+  private PreviewCap previewCap = PreviewCap.NONE;
+
   private static final Class<?> PKG = DataMaskingMeta.class;
 
   private DataMaskingMeta meta;
@@ -45,7 +48,7 @@ public class DataMasking extends BaseStep implements StepInterface {
     data = (DataMaskingData) sdi;
     // License gate first: no connection, request or other side effect happens before it allows the run.
     try {
-      PluginLicense.require( getStepname() );
+      previewCap = PreviewCap.start( this );
     } catch ( org.pentaho.di.core.exception.KettleException denied ) {
       logError( denied.getMessage() );
       setErrors( 1 );
@@ -182,6 +185,15 @@ public class DataMasking extends BaseStep implements StepInterface {
       return n;
     } catch ( NumberFormatException e ) {
       throw new KettleException( BaseMessages.getString( PKG, "DataMasking.Error.Option", option, field, value ) );
+    }
+  }
+
+  /** Not-licensed preview (CWDI-162): at most PluginLicense.PREVIEW_ROWS rows leave this step. */
+  @Override
+  public void putRow( org.pentaho.di.core.row.RowMetaInterface rowMeta, Object[] row )
+    throws org.pentaho.di.core.exception.KettleStepException {
+    if ( previewCap.admit() ) {
+      super.putRow( rowMeta, row );
     }
   }
 }
