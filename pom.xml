@@ -6,7 +6,7 @@
 
   <groupId>com.crosswalkdata.pdi</groupId>
   <artifactId>data-masking-plugin</artifactId>
-  <version>1.0.0-SNAPSHOT</version>
+  <version>0.1.0-SNAPSHOT</version>
   <name>Data Masking plugin for PDI</name>
   <description>Data Masking step for Pentaho Data Integration: partial and e-mail masking, keyed hashing, format-preserving pseudonyms, redaction and generalization of personal data.</description>
 
