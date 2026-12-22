@@ -1,0 +1,23 @@
+{
+  "manifestVersion": 1,
+  "id": "data-masking-plugin",
+  "name": "Data masking",
+  "version": "0.0.0",
+  "vendor": "Helix",
+  "description": "Data Masking step: masks personal and sensitive data in the row stream.",
+  "kind": "pdi",
+  "license": "plugin.data-masking",
+  "requires": {
+    "kettle": [
+      "9.4",
+      "10.1",
+      "11.1"
+    ],
+    "java": 11
+  },
+  "provides": {
+    "steps": [
+      "DataMasking"
+    ]
+  }
+}
