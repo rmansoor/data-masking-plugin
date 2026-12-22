@@ -55,3 +55,11 @@ sign-up date, and writes `samples/output/customers_masked.csv`:
 ```bash
 mvn package   # tests + target/data-masking-plugin-<version>.zip
 ```
+
+## Plugin package (.hpk)
+
+CI also builds `data-masking-plugin-<version>.hpk`, the package the Helix Plugin Manager installs (`pdi-plugins install`, Tray,
+the Helix server). Its manifest is [helix-plugin.json](helix-plugin.json); the build writes the version into it. The
+`kettle-lines` job checks that the plugin compiles to the same classes against every Kettle line the manifest names
+(9.4, 10.1, 11.1), so one package serves them all. The package is kept with the build artifacts only; it is not
+published or signed yet.
