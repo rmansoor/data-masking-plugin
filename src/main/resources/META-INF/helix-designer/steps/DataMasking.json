@@ -1,0 +1,52 @@
+{
+  "x-format": 1,
+  "properties": {
+    "RULES": {
+      "type": "array",
+      "title": "Masking rules",
+      "description": "One rule per field to mask. Fields without a rule pass through unchanged.",
+      "x-xml-path": "rules",
+      "x-xml-item": "rule",
+      "x-get-fields": "FIELD",
+      "items": {
+        "type": "object",
+        "properties": {
+          "FIELD": { "type": "string", "title": "Field", "x-xml-path": "field", "x-source": "fields" },
+          "METHOD": {
+            "type": "string",
+            "title": "Method",
+            "x-xml-path": "method",
+            "x-widget": "select",
+            "enum": ["partial", "email", "hash", "pseudonym", "redact", "nullify", "generalize_date", "bucket_number"],
+            "x-enum-names": {
+              "partial": "Partial (keep the first and last characters)",
+              "email": "E-mail (keep the domain)",
+              "hash": "Hash (keyed SHA-256)",
+              "pseudonym": "Pseudonym (stable per value)",
+              "redact": "Redact",
+              "nullify": "Set to null",
+              "generalize_date": "Generalize a date",
+              "bucket_number": "Bucket a number"
+            }
+          },
+          "KEEP_FIRST": { "type": "string", "title": "Keep first", "description": "Characters left as they are at the start (Partial).", "x-xml-path": "keep_first" },
+          "KEEP_LAST": { "type": "string", "title": "Keep last", "description": "Characters left as they are at the end (Partial).", "x-xml-path": "keep_last" },
+          "MASK_CHARACTER": { "type": "string", "title": "Mask character", "x-xml-path": "mask_character" },
+          "SETTING": { "type": "string", "title": "Setting", "description": "Hash: the length to keep (empty: all). Redact: the text to put in (empty: ****). Generalize a date: YEAR, MONTH or DAY. Bucket a number: the bucket size.", "x-xml-path": "setting" },
+          "OUTPUT_FIELD": { "type": "string", "title": "Output field", "description": "Empty: the field is masked in place.", "x-xml-path": "output_field" }
+        }
+      }
+    },
+    "SECRET_KEY": {
+      "type": "string",
+      "title": "Secret key",
+      "description": "Used by Hash and Pseudonym. Give a variable, such as ${MASKING_KEY}, rather than the key itself.",
+      "x-xml-path": "secret_key",
+      "x-widget": "password"
+    }
+  },
+  "x-tabs": [
+    { "title": "Rules", "properties": ["RULES"] },
+    { "title": "Key", "properties": ["SECRET_KEY"] }
+  ]
+}
