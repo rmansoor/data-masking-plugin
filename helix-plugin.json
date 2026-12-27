@@ -18,6 +18,12 @@
   "provides": {
     "steps": [
       "DataMasking"
+    ],
+    "designerOverlays": [
+      {
+        "kind": "step",
+        "id": "DataMasking"
+      }
     ]
   }
 }
